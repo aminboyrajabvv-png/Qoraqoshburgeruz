@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Qoraqosh Burger - Premium Mini App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            400: '#FFE066',
+                            500: '#FFD700',
+                            600: '#E5A900',
+                            700: '#B8860B',
+                        },
+                        dark: {
+                            bg: '#0B0E14',
+                            card: '#141A24',
+                            border: '#222B3B',
+                            glass: 'rgba(20, 26, 36, 0.75)'
+                        }
+                    },
+                    boxShadow: {
+                        'gold-glow': '0 0 25px rgba(255, 215, 0, 0.25)',
+                        'gold-sm': '0 0 10px rgba(255, 215, 0, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0B0E14;
+            color: #F3F4F6;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-panel {
+            background: rgba(20, 26, 36, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 215, 0, 0.12);
+        }
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #FFF099 0%, #FFD700 50%, #B8860B 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-button {
+            background: linear-gradient(135deg, #FFD700 0%, #E5A900 100%);
+            color: #000000;
+            font-weight: 700;
+        }
+        .gold-button:active {
+            transform: scale(0.97);
+        }
+        /* Hide scrollbars */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-dark-bg text-gray-100 min-h-screen pb-24">
+
+<div id="app" class="max-w-md mx-auto relative min-h-screen">
+
+    <div v-if="showSplash" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-dark-bg transition-opacity duration-700">
+        <div class="relative flex items-center justify-center mb-6">
+            <div class="w-32 h-32 rounded-full border-2 border-gold-500/30 animate-ping absolute"></div>
+            <div class="w-28 h-28 rounded-full bg-dark-card border-2 border-gold-500 shadow-gold-glow flex items-center justify-center">
+                <i class="fa-solid fa-hamburger text-5xl text-gold-500"></i>
+            </div>
+        </div>
+        <h1 class="text-3xl font-black tracking-wider gold-gradient-text uppercase mb-2">QORAQOSH BURGER</h1>
+        <p class="text-xs text-gray-400 tracking-widest uppercase">Eng mazali burgerlar faqat bizda!</p>
+        <div class="mt-8 flex items-center space-x-2">
+            <div class="w-2 h-2 rounded-full bg-gold-500 animate-bounce"></div>
+            <div class="w-2 h-2 rounded-full bg-gold-500 animate-bounce [animation-delay:-0.15s]"></div>
+            <div class="w-2 h-2 rounded-full bg-gold-500 animate-bounce [animation-delay:-0.3s]"></div>
+        </div>
+    </div>
+
+    <div v-else>
+        <header class="sticky top-0 z-30 glass-panel px-4 py-3 flex items-center justify-between border-b border-dark-border">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-full bg-gold-500/10 border border-gold-500/40 flex items-center justify-center">
+                    <i class="fa-solid fa-burger text-gold-500 text-lg"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-bold leading-tight gold-gradient-text">Qoraqosh Burger</h2>
+                    <p class="text-[10px] text-gray-400 flex items-center">
+                        <i class="fa-solid fa-location-dot text-gold-500 mr-1"></i> Xonqa, G'ayrat m.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <button @click="currentTab = 'notifications'" class="relative w-9 h-9 rounded-xl bg-dark-card border border-dark-border flex items-center justify-center text-gray-300">
+                    <i class="fa-regular fa-bell"></i>
+                    <span v-if="unreadNotifications" class="absolute -top-1 -right-1 w-3 h-3 bg-gold-500 rounded-full border-2 border-dark-bg"></span>
+                </button>
+                <button @click="currentTab = 'admin'" class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/40 text-gold-500 flex items-center justify-center">
+                    <i class="fa-solid fa-user-shield"></i>
+                </button>
+            </div>
+        </header>
+
+        <main v-if="currentTab === 'home'" class="p-4 space-y-5">
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-gold-600 via-gold-500 to-amber-600 p-5 shadow-gold-glow">
+                <div class="relative z-10 w-2/3">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-black/40 text-[10px] font-bold text-white uppercase tracking-wider mb-2">Aksiya 20%</span>
+                    <h3 class="text-xl font-extrabold text-black leading-tight mb-1">BIG BURGER SET</h3>
+                    <p class="text-xs text-black/80 mb-3 font-medium">Chicken Katta + Fri + Cola bor yo'g'i 60,000 so'm</p>
+                    <button @click="openProductDetail(products[1])" class="px-4 py-1.5 rounded-lg bg-black text-gold-500 font-bold text-xs shadow-md">Buyurtma berish</button>
+                </div>
+                <i class="fa-solid fa-burger absolute -right-4 -bottom-4 text-9xl text-black/15 transform -rotate-12"></i>
+            </div>
+
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-gray-400 text-sm"></i>
+                <input v-model="searchQuery" type="text" placeholder="Mahsulot yoki taom izlash..." class="w-full bg-dark-card border border-dark-border rounded-xl py-2.5 pl-10 pr-4 text-sm text-gray-200 focus:outline-none focus:border-gold-500 transition-colors">
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-sm font-bold text-gray-200">Kategoriyalar</h3>
+                    <span class="text-xs text-gold-500">Barchasi</span>
+                </div>
+                <div class="flex space-x-2 overflow-x-auto no-scrollbar py-1">
+                    <button @click="selectedCategory = null" :class="selectedCategory === null ? 'bg-gold-500 text-black font-bold border-gold-500' : 'bg-dark-card text-gray-300 border-dark-border'" class="px-4 py-2 rounded-xl border text-xs whitespace-nowrap transition-all">
+                        ✨ Barchasi
+                    </button>
+                    <button v-for="cat in categories" :key="cat.id" @click="selectedCategory = cat.id" :class="selectedCategory === cat.id ? 'bg-gold-500 text-black font-bold border-gold-500' : 'bg-dark-card text-gray-300 border-dark-border'" class="px-4 py-2 rounded-xl border text-xs whitespace-nowrap transition-all flex items-center space-x-1.5">
+                        <span>{{ cat.icon }}</span>
+                        <span>{{ cat.name }}</span>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-sm font-bold text-gray-200 mb-3">Mashhur Mahsulotlar</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <div v-for="product in filteredProducts" :key="product.id" class="glass-panel rounded-2xl overflow-hidden flex flex-col justify-between group">
+                        <div class="relative cursor-pointer" @click="openProductDetail(product)">
+                            <img :src="product.image_url" :alt="product.name" class="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-300">
+                            <button @click.stop="toggleFavorite(product.id)" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-xs">
+                                <i :class="isFavorite(product.id) ? 'fa-solid fa-heart text-red-500' : 'fa-regular fa-heart text-white'"></i>
+                            </button>
+                            <span class="absolute bottom-2 left-2 px-1.5 py-0.5 rounded-md bg-black/70 backdrop-blur-md text-[10px] font-semibold text-gold-500 flex items-center">
+                                <i class="fa-solid fa-star mr-1"></i> {{ product.rating }}
+                            </span>
+                        </div>
+                        
+                        <div class="p-3 flex-1 flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-xs text-gray-100 line-clamp-1 mb-1">{{ product.name }}</h4>
+                                <p class="text-[10px] text-gray-400 line-clamp-2 mb-2">{{ product.description }}</p>
+                            </div>
+                            <div class="flex items-center justify-between pt-2 border-t border-dark-border/50">
+                                <span class="text-xs font-black text-gold-500">{{ formatPrice(product.price) }}</span>
+                                <button @click="addToCart(product)" class="w-7 h-7 rounded-lg gold-button flex items-center justify-center text-black text-xs shadow-gold-sm">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <main v-if="currentTab === 'cart'" class="p-4 space-y-4">
+            <h2 class="text-lg font-bold text-gray-100 mb-2">Savat</h2>
+            
+            <div v-if="cart.length === 0" class="text-center py-16 space-y-3">
+                <i class="fa-solid fa-basket-shopping text-6xl text-gray-600"></i>
+                <p class="text-sm text-gray-400">Savatingiz hozircha bo'sh</p>
+                <button @click="currentTab = 'home'" class="px-5 py-2 rounded-xl gold-button text-xs">Menyuni ko'rish</button>
+            </div>
+
+            <div v-else class="space-y-4">
+                <div class="space-y-2.5">
+                    <div v-for="item in cart" :key="item.product.id" class="glass-panel p-3 rounded-xl flex items-center justify-between">
+                        <img :src="item.product.image_url" class="w-16 h-16 rounded-lg object-cover">
+                        <div class="flex-1 px-3">
+                            <h4 class="text-xs font-bold text-gray-200">{{ item.product.name }}</h4>
+                            <p class="text-xs text-gold-500 font-semibold mt-0.5">{{ formatPrice(item.product.price) }}</p>
+                        </div>
+                        <div class="flex items-center space-x-2 bg-dark-bg p-1 rounded-lg border border-dark-border">
+                            <button @click="decreaseQty(item.product.id)" class="w-6 h-6 rounded bg-dark-card flex items-center justify-center text-xs text-gray-300">-</button>
+                            <span class="text-xs font-bold w-4 text-center">{{ item.quantity }}</span>
+                            <button @click="increaseQty(item.product.id)" class="w-6 h-6 rounded bg-dark-card flex items-center justify-center text-xs text-gray-300">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-3 rounded-xl flex space-x-2">
+                    <input v-model="promoInput" type="text" placeholder="Promo-kod (masalan: QORAQOSH20)" class="flex-1 bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-xs uppercase text-gray-200 focus:outline-none focus:border-gold-500">
+                    <button @click="applyPromo" class="px-4 py-2 rounded-lg bg-gold-500/20 text-gold-500 font-bold text-xs border border-gold-500/40">Qo'llash</button>
+                </div>
+
+                <div class="glass-panel p-4 rounded-xl space-y-2 text-xs">
+                    <div class="flex justify-between text-gray-400">
+                        <span>Mahsulotlar:</span>
+                        <span class="text-gray-200">{{ formatPrice(cartSubtotal) }}</span>
+                    </div>
+                    <div v-if="appliedDiscount > 0" class="flex justify-between text-green-400">
+                        <span>Chegirma ({{ appliedDiscount }}%):</span>
+                        <span>-{{ formatPrice(discountAmount) }}</span>
+                    </div>
+                    <div class="flex justify-between text-gray-400">
+                        <span>Yetkazib berish:</span>
+                        <span class="text-gray-200">{{ formatPrice(deliveryPrice) }}</span>
+                    </div>
+                    <div class="border-t border-dark-border pt-2 flex justify-between font-bold text-sm text-gray-100">
+                        <span>Jami:</span>
+                        <span class="text-gold-500">{{ formatPrice(cartTotal) }}</span>
+                    </div>
+                </div>
+
+                <button @click="currentTab = 'checkout'" class="w-full py-3 rounded-xl gold-button text-sm uppercase tracking-wider shadow-gold-glow">Buyurtma berishga o'tish</button>
+            </div>
+        </main>
+
+        <main v-if="currentTab === 'checkout'" class="p-4 space-y-4">
+            <div class="flex items-center space-x-2 mb-2">
+                <button @click="currentTab = 'cart'" class="text-gray-400 text-sm"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2 class="text-lg font-bold text-gray-100">Buyurtmani tasdiqlash</h2>
+            </div>
+
+            <form @submit.prevent="submitOrder" class="space-y-4 text-xs">
+                <div class="glass-panel p-4 rounded-xl space-y-3">
+                    <h3 class="font-bold text-gold-500 text-sm border-b border-dark-border pb-2">Shaxsiy ma'lumotlar</h3>
+                    <div>
+                        <label class="block text-gray-400 mb-1">Ismingiz</label>
+                        <input v-model="orderForm.customer_name" required type="text" class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-gray-200 focus:outline-none focus:border-gold-500">
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 mb-1">Telefon raqam</label>
+                        <input v-model="orderForm.phone" required type="tel" class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-gray-200 focus:outline-none focus:border-gold-500">
+                    </div>
+                </div>
+
+                <div class="glass-panel p-4 rounded-xl space-y-3">
+                    <h3 class="font-bold text-gold-500 text-sm border-b border-dark-border pb-2">Yetkazib berish manzili</h3>
+                    <div>
+                        <label class="block text-gray-400 mb-1">Manzil va Mo'ljal</label>
+                        <input v-model="orderForm.address" required type="text" placeholder="Xonqa t., G'ayrat m. Svetofor yonida" class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-gray-200 focus:outline-none focus:border-gold-500">
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                        <label class="block text-gray-400">Yetkazish hududi</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" @click="orderForm.delivery_type = 'near'" :class="orderForm.delivery_type === 'near' ? 'border-gold-500 bg-gold-500/10 text-gold-500' : 'border-dark-border bg-dark-bg text-gray-400'" class="p-2.5 rounded-lg border font-semibold text-center transition-all">
+                                Yaqin hudud<br><span class="text-[10px] font-normal">5 000 so'm</span>
+                            </button>
+                            <button type="button" @click="orderForm.delivery_type = 'far'" :class="orderForm.delivery_type === 'far' ? 'border-gold-500 bg-gold-500/10 text-gold-500' : 'border-dark-border bg-dark-bg text-gray-400'" class="p-2.5 rounded-lg border font-semibold text-center transition-all">
+                                Uzoq hudud<br><span class="text-[10px] font-normal">10 000 so'm</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-4 rounded-xl space-y-3">
+                    <h3 class="font-bold text-gold-500 text-sm border-b border-dark-border pb-2">To'lov usuli</h3>
+                    <div class="space-y-2">
+                        <label class="flex items-center justify-between p-3 rounded-lg bg-dark-bg border border-dark-border cursor-pointer">
+                            <div class="flex items-center space-x-2">
+                                <input type="radio" v-model="orderForm.payment_method" value="cash" class="text-gold-500 focus:ring-0">
+                                <span class="text-gray-200 font-medium">Naqd pul</span>
+                            </div>
+                            <i class="fa-solid fa-money-bill-wave text-green-500"></i>
+                        </label>
+                        <label class="flex items-center justify-between p-3 rounded-lg bg-dark-bg border border-dark-border cursor-pointer">
+                            <div class="flex items-center space-x-2">
+                                <input type="radio" v-model="orderForm.payment_method" value="click" class="text-gold-500 focus:ring-0">
+                                <span class="text-gray-200 font-medium">Click Instant</span>
+                            </div>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 font-bold">ONLINE</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl gold-button text-sm uppercase tracking-wider shadow-gold-glow">Buyurtmani tasdiqlash ({{ formatPrice(cartTotal) }})</button>
+            </form>
+        </main>
+
+        <main v-if="currentTab === 'tracking'" class="p-4 space-y-4">
+            <h2 class="text-lg font-bold text-gray-100 mb-2">Buyurtmalarim Holati</h2>
+
+            <div v-if="userOrders.length === 0" class="text-center py-12 text-gray-400 text-xs">
+                Sizda hali faol buyurtmalar yo'q.
+            </div>
+
+            <div v-else class="space-y-4">
+                <div v-for="order in userOrders" :key="order.id" class="glass-panel p-4 rounded-xl space-y-3">
+                    <div class="flex items-center justify-between border-b border-dark-border pb-2">
+                        <div>
+                            <span class="text-xs font-bold text-gold-500">Buyurtma #{{ order.id }}</span>
+                            <p class="text-[10px] text-gray-400">{{ order.created_at }}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gold-500/20 text-gold-500 border border-gold-500/30 uppercase">
+                            {{ order.status }}
+                        </span>
+                    </div>
+
+                    <div class="py-2 flex items-center justify-between relative">
+                        <div class="absolute top-1/2 left-0 right-0 h-0.5 bg-dark-border -z-0"></div>
+                        <div class="z-10 flex flex-col items-center space-y-1">
+                            <div class="w-6 h-6 rounded-full bg-gold-500 text-black flex items-center justify-center text-[10px] font-bold"><i class="fa-solid fa-check"></i></div>
+                            <span class="text-[9px] text-gray-300">Qabul qilindi</span>
+                        </div>
+                        <div class="z-10 flex flex-col items-center space-y-1">
+                            <div :class="['Cooking','Courier','Delivered'].includes(order.status) ? 'bg-gold-500 text-black' : 'bg-dark-card text-gray-500 border border-dark-border'" class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold"><i class="fa-solid fa-utensils"></i></div>
+                            <span class="text-[9px] text-gray-300">Oshxonada</span>
+                        </div>
+                        <div class="z-10 flex flex-col items-center space-y-1">
+                            <div :class="['Courier','Delivered'].includes(order.status) ? 'bg-gold-500 text-black' : 'bg-dark-card text-gray-500 border border-dark-border'" class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold"><i class="fa-solid fa-motorcycle"></i></div>
+                            <span class="text-[9px] text-gray-300">Kuryer</span>
+                        </div>
+                        <div class="z-10 flex flex-col items-center space-y-1">
+                            <div :class="order.status === 'Delivered' ? 'bg-gold-500 text-black' : 'bg-dark-card text-gray-500 border border-dark-border'" class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold"><i class="fa-solid fa-house-chimney"></i></div>
+                            <span class="text-[9px] text-gray-300">Yetkazildi</span>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center text-xs pt-2 border-t border-dark-border">
+                        <span class="text-gray-400">Jami summasi:</span>
+                        <span class="font-bold text-gold-500">{{ formatPrice(order.total_price) }}</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <main v-if="currentTab === 'admin'" class="p-4 space-y-4">
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-lg font-bold gold-gradient-text"><i class="fa-solid fa-shield-halved mr-1"></i> Admin Boshqaruv Paneli</h2>
+                <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-400 text-[10px] font-bold">LIVE ADMIN</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="glass-panel p-3 rounded-xl">
+                    <p class="text-gray-400">Jami buyurtmalar</p>
+                    <h4 class="text-lg font-black text-gray-100 mt-1">{{ adminStats.metrics.total_orders }}</h4>
+                </div>
+                <div class="glass-panel p-3 rounded-xl">
+                    <p class="text-gray-400">Jami tushum</p>
+                    <h4 class="text-lg font-black text-gold-500 mt-1">{{ formatPrice(adminStats.metrics.total_income) }}</h4>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <h3 class="text-sm font-bold text-gray-200">Kelib tushgan buyurtmalar</h3>
+                <div v-for="order in adminStats.recent_orders" :key="order.id" class="glass-panel p-3 rounded-xl space-y-2 text-xs">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-gold-500">#{{ order.id }} - {{ order.customer_name }}</span>
+                        <span class="text-gray-400">{{ order.phone }}</span>
+                    </div>
+                    <p class="text-gray-300 text-[11px]"><i class="fa-solid fa-location-dot text-gold-500 mr-1"></i> {{ order.address }}</p>
+                    <div class="flex justify-between items-center pt-2 border-t border-dark-border">
+                        <span class="font-bold text-gray-200">{{ formatPrice(order.total_price) }}</span>
+                        <select :value="order.status" @change="updateOrderStatus(order.id, $event.target.value)" class="bg-dark-bg border border-gold-500/40 text-gold-500 rounded px-2 py-1 font-bold text-[10px] focus:outline-none">
+                            <option value="Pending">Pending</option>
+                            <option value="Accepted">Accepted</option>
+                            <option value="Cooking">Cooking</option>
+                            <option value="Courier">Courier</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div v-if="activeProduct" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+            <div class="bg-dark-card border border-dark-border w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[90vh] flex flex-col animate-slide-up">
+                <div class="relative">
+                    <img :src="activeProduct.image_url" class="w-full h-56 object-cover">
+                    <button @click="activeProduct = null" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/70 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                
+                <div class="p-5 space-y-4 overflow-y-auto">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="text-lg font-bold text-gray-100">{{ activeProduct.name }}</h3>
+                            <span class="text-base font-black text-gold-500">{{ formatPrice(activeProduct.price) }}</span>
+                        </div>
+                        <p class="text-xs text-gray-400 leading-relaxed">{{ activeProduct.description }}</p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                        <div class="p-2 rounded-xl bg-dark-bg border border-dark-border">
+                            <p class="text-[10px] text-gray-500 uppercase">Vazni</p>
+                            <p class="font-bold text-gray-200 mt-0.5">{{ activeProduct.weight }}</p>
+                        </div>
+                        <div class="p-2 rounded-xl bg-dark-bg border border-dark-border">
+                            <p class="text-[10px] text-gray-500 uppercase">Kkal</p>
+                            <p class="font-bold text-gray-200 mt-0.5">{{ activeProduct.calories }}</p>
+                        </div>
+                        <div class="p-2 rounded-xl bg-dark-bg border border-dark-border">
+                            <p class="text-[10px] text-gray-500 uppercase">Vaqti</p>
+                            <p class="font-bold text-gray-200 mt-0.5">{{ activeProduct.cooking_time }}</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-300 mb-1">Tarkibi:</h4>
+                        <p class="text-xs text-gray-400 bg-dark-bg p-2.5 rounded-xl border border-dark-border">{{ activeProduct.ingredients }}</p>
+                    </div>
+
+                    <button @click="addToCart(activeProduct); activeProduct = null;" class="w-full py-3 rounded-xl gold-button text-sm uppercase tracking-wider shadow-gold-glow">
+                        Savatga qo'shish
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <nav class="fixed bottom-0 left-0 right-0 z-40 max-w-md mx-auto glass-panel border-t border-dark-border px-4 py-2 flex items-center justify-around">
+            <button @click="currentTab = 'home'" :class="currentTab === 'home' ? 'text-gold-500 font-bold' : 'text-gray-400'" class="flex flex-col items-center space-y-1 text-xs transition-colors">
+                <i class="fa-solid fa-house text-base"></i>
+                <span class="text-[10px]">Asosiy</span>
+            </button>
+            <button @click="currentTab = 'cart'" :class="currentTab === 'cart' ? 'text-gold-500 font-bold' : 'text-gray-400'" class="flex flex-col items-center space-y-1 text-xs relative transition-colors">
+                <i class="fa-solid fa-basket-shopping text-base"></i>
+                <span class="text-[10px]">Savat</span>
+                <span v-if="cartCount > 0" class="absolute -top-1 right-2 w-4 h-4 rounded-full bg-gold-500 text-black text-[9px] font-black flex items-center justify-center">{{ cartCount }}</span>
+            </button>
+            <button @click="currentTab = 'tracking'" :class="currentTab === 'tracking' ? 'text-gold-500 font-bold' : 'text-gray-400'" class="flex flex-col items-center space-y-1 text-xs transition-colors">
+                <i class="fa-solid fa-clock-rotate-left text-base"></i>
+                <span class="text-[10px]">Buyurtmalar</span>
+            </button>
+        </nav>
+    </div>
+
+</div>
+
+<script>
+    const { createApp } = Vue;
+    const API_BASE = "http://localhost:8000/api";
+
+    createApp({
+        data() {
+            return {
+                showSplash: true,
+                currentTab: 'home',
+                categories: [],
+                products: [],
+                selectedCategory: null,
+                searchQuery: '',
+                favorites: [],
+                cart: [],
+                promoInput: '',
+                appliedDiscount: 0,
+                activeProduct: null,
+                userOrders: [],
+                unreadNotifications: true,
+                orderForm: {
+                    user_id: 10001,
+                    customer_name: 'Ali Valiyev',
+                    phone: '+998 97 211 09 59',
+                    address: 'Xonqa t., G\'ayrat m. Svetofor yonida',
+                    delivery_type: 'near',
+                    payment_method: 'cash'
+                },
+                adminStats: {
+                    metrics: { total_orders: 0, total_income: 0, total_users: 0, active_orders: 0 },
+                    recent_orders: []
+                }
+            }
+        },
+        computed: {
+            filteredProducts() {
+                return this.products.filter(p => {
+                    const matchCategory = !this.selectedCategory || p.category_id === this.selectedCategory;
+                    const matchSearch = p.name.toLowerCase().includes(this.searchQuery.toLowerCase());
+                    return matchCategory && matchSearch;
+                });
+            },
+            cartCount() {
+                return this.cart.reduce((sum, item) => sum + item.quantity, 0);
+            },
+            cartSubtotal() {
+                return this.cart.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+            },
+            discountAmount() {
+                return (this.cartSubtotal * this.appliedDiscount) / 100;
+            },
+            deliveryPrice() {
+                return this.orderForm.delivery_type === 'near' ? 5000 : 10000;
+            },
+            cartTotal() {
+                return (this.cartSubtotal - this.discountAmount) + this.deliveryPrice;
+            }
+        },
+        mounted() {
+            // Telegram WebApp Integration
+            if (window.Telegram && window.Telegram.WebApp) {
+                const tg = window.Telegram.WebApp;
+                tg.expand();
+                if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                    const u = tg.initDataUnsafe.user;
+                    this.orderForm.user_id = u.id;
+                    this.orderForm.customer_name = `${u.first_name || ''} ${u.last_name || ''}`.trim();
+                }
+            }
+
+            // Hide Splash screen after 1.8s
+            setTimeout(() => {
+                this.showSplash = false;
+            }, 1800);
+
+            this.fetchInitialData();
+            this.fetchAdminDashboard();
+        },
+        methods: {
+            async fetchInitialData() {
+                try {
+                    const res = await fetch(`${API_BASE}/init`);
+                    const data = await res.json();
+                    this.categories = data.categories;
+                    this.products = data.products;
+                } catch (err) {
+                    console.warn("Backend dynamic load error. Using local state fallback.", err);
+                }
+            },
+            formatPrice(val) {
+                return new Intl.NumberFormat('uz-UZ').format(val) + " so'm";
+            },
+            openProductDetail(product) {
+                this.activeProduct = product;
+            },
+            toggleFavorite(productId) {
+                const idx = this.favorites.indexOf(productId);
+                if (idx > -1) this.favorites.splice(idx, 1);
+                else this.favorites.push(productId);
+            },
+            isFavorite(productId) {
+                return this.favorites.includes(productId);
+            },
+            addToCart(product) {
+                const existing = this.cart.find(i => i.product.id === product.id);
+                if (existing) {
+                    existing.quantity++;
+                } else {
+                    this.cart.push({ product: product, quantity: 1 });
+                }
+            },
+            increaseQty(id) {
+                const item = this.cart.find(i => i.product.id === id);
+                if (item) item.quantity++;
+            },
+            decreaseQty(id) {
+                const idx = this.cart.findIndex(i => i.product.id === id);
+                if (idx > -1) {
+                    if (this.cart[idx].quantity > 1) this.cart[idx].quantity--;
+                    else this.cart.splice(idx, 1);
+                }
+            },
+            async applyPromo() {
+                try {
+                    const res = await fetch(`${API_BASE}/promocode/validate`, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ code: this.promoInput })
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        this.appliedDiscount = data.discount_percent;
+                        alert(`Promo-kod muvaffaqiyatli qo'llandi: -${data.discount_percent}%`);
+                    } else {
+                        alert(data.detail || "Xato promo-kod");
+                    }
+                } catch(e) {
+                    if (this.promoInput.toUpperCase() === 'QORAQOSH20') {
+                        this.appliedDiscount = 20;
+                        alert("Promo-kod qo'llandi: -20%");
+                    } else {
+                        alert("Yaroqsiz promo-kod!");
+                    }
+                }
+            },
+            async submitOrder() {
+                const payload = {
+                    user_id: this.orderForm.user_id,
+                    customer_name: this.orderForm.customer_name,
+                    phone: this.orderForm.phone,
+                    address: this.orderForm.address,
+                    delivery_type: this.orderForm.delivery_type,
+                    payment_method: this.orderForm.payment_method,
+                    promo_code: this.promoInput,
+                    items: this.cart.map(i => ({
+                        product_id: i.product.id,
+                        product_name: i.product.name,
+                        quantity: i.quantity,
+                        price: i.product.price
+                    }))
+                };
+
+                try {
+                    const res = await fetch(`${API_BASE}/orders`, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        alert(`Buyurtmangiz muvaffaqiyatli qabul qilindi! Buyurtma ID: #${data.order_id}`);
+                        this.cart = [];
+                        this.fetchUserOrders();
+                        this.currentTab = 'tracking';
+                    }
+                } catch(e) {
+                    // Demo fallback
+                    alert("Buyurtmangiz qabul qilindi!");
+                    this.userOrders.unshift({
+                        id: Math.floor(Math.random() * 8000) + 1000,
+                        created_at: 'Hozirgina',
+                        status: 'Pending',
+                        total_price: this.cartTotal
+                    });
+                    this.cart = [];
+                    this.currentTab = 'tracking';
+                }
+            },
+            async fetchUserOrders() {
+                try {
+                    const res = await fetch(`${API_BASE}/orders/user/${this.orderForm.user_id}`);
+                    if (res.ok) {
+                        this.userOrders = await res.json();
+                    }
+                } catch(e) {}
+            },
+            async fetchAdminDashboard() {
+                try {
+                    const res = await fetch(`${API_BASE}/admin/dashboard`);
+                    if (res.ok) {
+                        this.adminStats = await res.json();
+                    }
+                } catch(e) {}
+            },
+            async updateOrderStatus(orderId, newStatus) {
+                try {
+                    await fetch(`${API_BASE}/admin/orders/${orderId}/status`, {
+                        method: 'PUT',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ status: newStatus })
+                    });
+                    this.fetchAdminDashboard();
+                    alert(`Status #${orderId} -> ${newStatus} ga o'zgardi.`);
+                } catch(e) {}
+            }
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>

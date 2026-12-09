@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">QORAQOSH BURGER</string>
+    <string name="title_activity_main">QORAQOSH BURGER</string>
+    <string name="package_name">uz.qoraqoshburger.app</string>
+    <string name="custom_url_scheme">uz.qoraqoshburger.app</string>
+</resources>
